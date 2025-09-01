@@ -1,21 +1,59 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Socket.IO Connect/Disconnect</title>
+  <script src="/socket.io/socket.io.js"></script>
 </head>
+<body style="font-family: Arial, sans-serif; margin: 2rem;">
 
+  <h2 style="margin-bottom: 1rem;">Socket.IO Connect & Disconnect Example</h2>
 
-<script src='/socket.io/socket.io.js'>
-    
-</script>
-<script>
-    const socket= io();
+  <input id="nameInput" type="text" placeholder="Enter your name"
+         style="padding:8px 12px; font-size:16px; margin-right:5px;" />
+  <button id="connectBtn"
+          style="padding:8px 12px; font-size:16px; margin-right:5px;">Connect</button>
+  <button id="disconnectBtn" disabled
+          style="padding:8px 12px; font-size:16px;">Disconnect</button>
 
-</script>
-<body>
-    hello from html file
+  <p id="status" style="margin-top:15px; font-weight:bold; color:red;">
+    Status: Disconnected
+  </p>
 
+  <script>
+    let socket;
+
+    const statusEl = document.getElementById("status");
+    const connectBtn = document.getElementById("connectBtn");
+    const disconnectBtn = document.getElementById("disconnectBtn");
+    const nameInput = document.getElementById("nameInput");
+
+    connectBtn.addEventListener("click", () => {
+      if (!nameInput.value.trim()) {
+        alert("Please enter your name before connecting!");
+        return;
+      }
+
+      socket = io(); 
+      socket.on("connect", () => {
+        statusEl.innerHTML = `Status: <span style="color:green;">Connected as ${nameInput.value}</span>`;
+        connectBtn.disabled = true;
+        disconnectBtn.disabled = false;
+      });
+
+      socket.on("disconnect", () => {
+        statusEl.innerHTML = `Status: <span style="color:red;">Disconnected</span>`;
+        connectBtn.disabled = false;
+        disconnectBtn.disabled = true;
+      });
+    });
+
+    disconnectBtn.addEventListener("click", () => {
+      if (socket) {
+        socket.disconnect();
+      }
+    });
+  </script>
 </body>
 </html>

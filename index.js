@@ -22,7 +22,6 @@ io.on('connection',(socket)=>{
 
 socket.on('disconnected',()=>{
     console.log("a user disconnected")
-
     })
 })
 
