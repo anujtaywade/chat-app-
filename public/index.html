@@ -7,6 +7,7 @@
   <script src="/socket.io/socket.io.js"></script>
 </head>
 <body style="font-family: Arial, sans-serif; margin: 2rem;">
+ 
 
   <h2 style="margin-bottom: 1rem;">Socket.IO Connect & Disconnect Example</h2>
 
@@ -23,7 +24,7 @@
 
   <div>
 
-    <div id="messages" style="flex:1; overflow-y:auto; padding:10px; ">
+    <div id="message" style="flex:1; overflow-y:auto; padding:10px; ">
    
   </div >
     
@@ -41,58 +42,74 @@
   
 
   <script>
-    let socket;
+  let socket;
+  let username = "";
 
-    const statusEl = document.getElementById("status");
-    const connectBtn = document.getElementById("connectBtn");
-    const disconnectBtn = document.getElementById("disconnectBtn");
-    const nameInput = document.getElementById("nameInput");
-    const message = document.getElementById("message")
-    const sendBtn = document.getElementById("sendBtn")
-    const typeMsg = document.getElementById("typeMsg")
+  const statusEl = document.getElementById("status");
+  const connectBtn = document.getElementById("connectBtn");
+  const disconnectBtn = document.getElementById("disconnectBtn");
+  const nameInput = document.getElementById("nameInput");
+  const message = document.getElementById("message");
+  const sendBtn = document.getElementById("sendBtn");
+  const typeMsg = document.getElementById("typeMsg");
 
-    connectBtn.addEventListener("click", () => {
-      if (!nameInput.value.trim()) {
-        alert("Please enter your name before connecting!");
-    
-        return;
-             
-      }
+  connectBtn.addEventListener("click", () => {
+    if (!nameInput.value.trim()) {
+      alert("Please enter your name before connecting!");
+      return;
+    }
 
-      socket = io(); 
-      socket.on("connect", () => {
-        statusEl.innerHTML = `Status: <span style="color:green;">Connected as ${nameInput.value}</span>`;
-        connectBtn.disabled = true;
-        disconnectBtn.disabled = false;
+    username = nameInput.value.trim();
+    socket = io();
 
-         typeMsg.disabled= false
-      sendBtn.disabled =false
-
-          nameInput.value =""
-          
-      });
-
-      socket.on("disconnect", () => {
-        statusEl.innerHTML = `Status: <span style="color:red;">Disconnected</span>`;
-        connectBtn.disabled = false;
-        disconnectBtn.disabled = true;
-
-        typeMsg.disabled= true;
-      sendBtn.disabled=true;
-      });
+    socket.on("connect", () => {
+      statusEl.innerHTML = `Status: <span style="color:green;">Connected as ${username}</span>`;
+      connectBtn.disabled = true;
+      disconnectBtn.disabled = false;
+      typeMsg.disabled = false;
+      sendBtn.disabled = false;
+      nameInput.value = "";
     });
 
-    disconnectBtn.addEventListener("click", () => {
-      if (socket) {
-        socket.disconnect();
-      }
+    socket.on("disconnect", () => {
+      statusEl.innerHTML = `Status: <span style="color:red;">Disconnected</span>`;
+      connectBtn.disabled = false;
+      disconnectBtn.disabled = true;
+      typeMsg.disabled = true;
+      sendBtn.disabled = true;
     });
 
 
+    socket.on("chat message", (data) => {
+      console.log("New message", data);
+      const p = document.createElement("p");
+      p.innerHTML = `<b>${data.user}:</b> ${data.text}`;
+      message.appendChild(p);
+      message.scrollTop = message.scrollHeight;
+    });
+  });
+
+  disconnectBtn.addEventListener("click", () => {
+    if (socket) {
+      socket.disconnect();
+    }
+  });
 
 
-   
+  sendBtn.addEventListener("click", () => {
+    if (typeMsg.value.trim() && socket) {
+      socket.emit("chat message", { user: username, text: typeMsg.value });
+      typeMsg.value = "";
+    }
+  });
 
-  </script>
+
+  typeMsg.addEventListener("keypress", (e) => {
+    if (e.key === "Enter" && !sendBtn.disabled) {
+      sendBtn.click();
+    }
+  });
+</script>
+
 </body>
 </html>

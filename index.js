@@ -1,31 +1,32 @@
-const express = require('express')
-const http = require('http')
-const {Server} = require( 'socket.io')
-const path = require('path')
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+const path = require("path");
 
+const port = 9000;
+const app = express();
 
-const port = 9000
-const app = express()
+const server = http.createServer(app);
+const io = new Server(server);
 
-const server = http.createServer(app) 
-const io = new Server(server)
+app.use(express.static("public"));
 
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "index.html"));
+});
 
-app.use(express.static('public'))
+io.on("connection", (socket) => {
+  console.log("a user connected");
 
-app.get('/',(req,res)=>{
-    res.sendFile(path.join(__dirname,'index.html'))
-})
+  socket.on("disconnect", () => {
+    console.log("a user disconnected");
+  });
 
-io.on('connection',(socket)=>{
-    console.log("a user connected")
+  socket.on("chat message", (msg) => {
+    io.emit("chat message", msg);
+  });
+});
 
-socket.on('disconnect',()=>{
-    console.log("a user disconnected")
-    })
-})
-
-server.listen(port,()=>{
-    console.log(`server running on port ${port}`)
-})
-
+server.listen(port, () => {
+  console.log(`server running on port ${port}`);
+});
